@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LAMBDA Facility Search</title>
+    <style>
+      :root {
+        --bg: #f2f3f5;
+        --panel: #ffffff;
+        --text: #1a1a1a;
+        --muted: #6b7280;
+        --accent: #1f6feb;
+      }
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        color: var(--text);
+        background: radial-gradient(circle at top left, #e6edf6, #f2f3f5 55%);
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 40px auto;
+        padding: 0 20px 60px;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 8px;
+        letter-spacing: 0.2px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .panel {
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08);
+      }
+      form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input, select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        font-size: 14px;
+        background: #ffffff;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      button {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #e2e8f0;
+        color: #1f2937;
+      }
+      pre {
+        margin: 20px 0 0;
+        padding: 16px;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 12px;
+        overflow: auto;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>LAMBDA Facility Search</h1>
+        <p>Fill out any combination of filters and view the JSON response below.</p>
+      </header>
+      <div class="panel">
+        <form id="search-form">
+          <div>
+            <label for="seguid">SEGUID (comma-separated)</label>
+            <input id="seguid" name="seguid" placeholder="abc123,def456" />
+          </div>
+          <div>
+            <label for="protein_name">Protein name</label>
+            <input id="protein_name" name="protein_name" placeholder="lysozyme" />
+          </div>
+          <div>
+            <label for="technique">Technique</label>
+            <select id="technique" name="technique" multiple>
+              <option value="">Any</option>
+              {% for technique in techniques %}
+              <option value="{{ technique }}">{{ technique }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="facility">Facility</label>
+            <select id="facility" name="facility" multiple>
+              <option value="">Any</option>
+              {% for facility in facilities %}
+              <option value="{{ facility }}">{{ facility }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="instrument">Instrument</label>
+            <input id="instrument" name="instrument" placeholder="Titan Krios" />
+          </div>
+          <div>
+            <label for="is_public">Public?</label>
+            <select id="is_public" name="is_public">
+              <option value="">Any</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </div>
+          <div>
+            <label for="creation_date_start">Creation date start</label>
+            <input id="creation_date_start" name="creation_date_start" placeholder="2025-01-01T00:00:00Z" />
+          </div>
+          <div>
+            <label for="creation_date_end">Creation date end</label>
+            <input id="creation_date_end" name="creation_date_end" placeholder="2025-12-31T23:59:59Z" />
+          </div>
+        </form>
+        <div class="actions">
+          <button type="button" id="submit-btn">Search</button>
+          <button type="button" class="secondary" id="clear-btn">Clear</button>
+        </div>
+        <pre id="results">{}</pre>
+      </div>
+    </div>
+    <script>
+      const form = document.getElementById("search-form");
+      const results = document.getElementById("results");
+      const submitBtn = document.getElementById("submit-btn");
+      const clearBtn = document.getElementById("clear-btn");
+
+      function buildQuery() {
+        const params = new URLSearchParams();
+        Array.from(new FormData(form).entries()).forEach(([key, value]) => {
+          if (value !== "") {
+            params.append(key, value);
+          }
+        });
+        return params.toString();
+      }
+
+      async function runSearch() {
+        results.textContent = "Loading...";
+        const query = buildQuery();
+        const url = query ? `/search?${query}` : "/search";
+        try {
+          const response = await fetch(url);
+          const payload = await response.json();
+          results.textContent = JSON.stringify(payload, null, 2);
+        } catch (error) {
+          results.textContent = JSON.stringify({ error: "Failed to fetch results." }, null, 2);
+        }
+      }
+
+      submitBtn.addEventListener("click", runSearch);
+      clearBtn.addEventListener("click", () => {
+        form.reset();
+        results.textContent = "{}";
+      });
+    </script>
+  </body>
+</html>
