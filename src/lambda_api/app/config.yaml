@@ -2,10 +2,9 @@ api_version: "0.1.0"
 facility_name: "LAMBDA"
 facility_endpoint: "http://localhost:8000"
 seguid_algorithm: "SEGUID_v1"
-connector_name: "in_memory"
 connectors:
   - "in_memory"
-  - "nsls2_tiled"
+  # - "nsls2_tiled"
 controlled_vocabularies:
   facilities: ["ALS", "NSLSII", "APS", "SNS", "EMSL", "SLAC", "LCLS", "other"]
   techniques: ["cryo-ET", "cryo-EM", "RX", "SX", "SFX", "SAXS", "WAXS", "SANS", "WANS", "XRD", "EMD", "SEDX", "other"]
