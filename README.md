@@ -14,14 +14,13 @@ By default, the API starts with the `in_memory` connector.
 
 ## Add a connector
 
-1) Add the connector name to `connectors` and set `connector_name` in `src/lambda_api/app/config.yaml`.
+1) Add the connector name to `connectors` in `src/lambda_api/app/config.yaml`.
 2) Add any connector-specific settings under its section (for example `nsls2_tiled`).
 3) Register the connector in `src/lambda_api/app/main.py` if it is a new connector type.
 
 Example (enable `nsls2_tiled`):
 
 ```yaml
-connector_name: "nsls2_tiled"
 connectors:
   - "in_memory"
   - "nsls2_tiled"

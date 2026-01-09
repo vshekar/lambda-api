@@ -138,9 +138,12 @@ async def search_experiments(
         creation_date_end=end_dt,
     )
 
+    results: List[ExperimentResult] = []
     try:
-        connector = get_connector(settings.connector_name)
-    except KeyError as exc:
+        for name in settings.connectors:
+            connector = get_connector(name)
+            results.extend(connector.search(filters))
+    except Exception as exc:
         return JSONResponse(
             status_code=500,
             content=ErrorResponse(
@@ -150,7 +153,6 @@ async def search_experiments(
             ).model_dump(),
         )
 
-    results: List[ExperimentResult] = connector.search(filters)
     response = SearchResponse(results=results, count=len(results))
     return JSONResponse(status_code=200, content=response.model_dump(exclude_none=True))
 

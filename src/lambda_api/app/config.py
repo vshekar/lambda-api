@@ -43,7 +43,6 @@ class AppConfig(BaseSettings):
     facility_name: str = "ALS"
     facility_endpoint: str = "http://localhost:8000"
     seguid_algorithm: str = "SEGUID_v1"
-    connector_name: str = "in_memory"
     connectors: List[str] = Field(default_factory=lambda: ["in_memory"])
     controlled_vocabularies: ControlledVocabConfig = Field(default_factory=ControlledVocabConfig)
     nsls2_tiled: Optional[NSLS2TiledConfig] = None
@@ -80,8 +79,6 @@ class AppConfig(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_connectors(self) -> "AppConfig":
-        if self.connector_name not in self.connectors:
-            raise ValueError("connector_name must be included in connectors")
         if "nsls2_tiled" in self.connectors and self.nsls2_tiled is None:
             raise ValueError("nsls2_tiled config is required when using the nsls2_tiled connector")
         return self
