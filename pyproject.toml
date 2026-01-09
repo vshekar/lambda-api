@@ -1,0 +1,27 @@
+[project]
+authors = [{name = "Shekar V", email = "vshekar1@bnl.gov"}]
+dependencies = []
+name = "lambda-api"
+requires-python = ">= 3.11"
+version = "0.1.0"
+
+[build-system]
+build-backend = "hatchling.build"
+requires = ["hatchling"]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+
+[tool.pixi.pypi-dependencies]
+lambda_api = { path = ".", editable = true }
+
+[tool.pixi.tasks]
+serve = { cmd = "uvicorn lambda_api.app.main:app --reload" }
+test = { cmd = "pytest" }
+
+[tool.pixi.dependencies]
+fastapi = ">=0.128.0,<1.0"
+pydantic-settings = "*"
+pyyaml = "*"
+tiled = ">=0.1.6,<0.2"
