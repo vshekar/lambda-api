@@ -17,7 +17,7 @@ platforms = ["osx-arm64", "linux-64", "win-64"]
 lambda_api = { path = ".", editable = true }
 
 [tool.pixi.tasks]
-serve = { cmd = "uvicorn lambda_api.app.main:app --reload" }
+serve = { cmd = "python -m lambda_api.app --config src/lambda_api/app/config.yaml --reload" }
 test = { cmd = "pytest" }
 
 [tool.pixi.dependencies]

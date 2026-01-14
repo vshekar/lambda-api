@@ -10,6 +10,8 @@ Prereqs: `pixi` installed.
 pixi run serve
 ```
 
+The server requires a config file path; `pixi run serve` provides it automatically.
+
 By default, the API starts with the `in_memory` connector.
 
 ## Add a connector

@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Dict, List, Optional
 
+import yaml
 from pydantic import BaseModel, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic_settings.sources import YamlConfigSettingsSource
 
 API_VERSION = "0.1.0"
+CONFIG_ENV_VAR = "LAMBDA_API_CONFIG"
 
 
 class ControlledVocabConfig(BaseModel):
@@ -50,7 +52,6 @@ class AppConfig(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="",
         extra="ignore",
-        yaml_file=Path(__file__).resolve().with_name("config.yaml"),
     )
 
     @classmethod
@@ -62,18 +63,26 @@ class AppConfig(BaseSettings):
         dotenv_settings,
         file_secret_settings,
     ):
-        class ConditionalYamlSource(YamlConfigSettingsSource):
-            def __call__(self) -> Dict[str, object]:
-                data = super().__call__()
-                connectors = data.get("connectors") or []
-                if "nsls2_tiled" not in connectors:
-                    data.pop("nsls2_tiled", None)
-                return data
+        def config_file_settings() -> Dict[str, object]:
+            config_path = os.environ.get(CONFIG_ENV_VAR)
+            if not config_path:
+                raise RuntimeError(
+                    "Config file required. Provide --config or set LAMBDA_API_CONFIG."
+                )
+            path = Path(config_path)
+            if not path.exists():
+                raise RuntimeError(f"Config file not found: {path}")
+            with path.open("r", encoding="utf-8") as handle:
+                data = yaml.safe_load(handle) or {}
+            connectors = data.get("connectors") or []
+            if "nsls2_tiled" not in connectors:
+                data.pop("nsls2_tiled", None)
+            return data
 
         return (
             init_settings,
             env_settings,
-            ConditionalYamlSource(settings_cls),
+            config_file_settings,
             file_secret_settings,
         )
 
@@ -84,8 +93,11 @@ class AppConfig(BaseSettings):
         return self
 
 
-_settings = AppConfig()
+_settings: AppConfig | None = None
 
 
 def get_settings() -> AppConfig:
+    global _settings
+    if _settings is None:
+        _settings = AppConfig()
     return _settings
