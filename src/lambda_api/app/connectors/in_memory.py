@@ -41,7 +41,7 @@ def _build_sample_records(facility: str, facility_endpoint: str) -> List[_Record
         },
         {
             "experiment_id": "1c2c8400-e29b-41d4-a716-446655440000",
-            "facility": "PNNL",
+            "facility": "EMSL",
             "facility_endpoint": facility_endpoint,
             "is_public": False,
             "protein_name": "apoferritin",
