@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 
 from lambda_api.app.config import get_settings
@@ -20,44 +22,13 @@ def _parse_creation_date(value: str) -> datetime:
 
 
 def _build_sample_records(facility: str, facility_endpoint: str) -> List[_Record]:
-    raw_records = [
-        {
-            "experiment_id": "550e8400-e29b-41d4-a716-446655440000",
-            "pid": "10.15151/LBNL-ALS-123456789",
-            "facility": "ALS",
-            "facility_endpoint": facility_endpoint,
-            "is_public": True,
-            "seguid": ["abc123def456", "789ghi012jkl"],
-            "protein_name": "lysozyme-nanobody complex",
-            "technique": "cryo-ET",
-            "instrument": "Titan Krios",
-            "creation_date": "2025-03-15T14:30:00Z",
-            "size": 12458496,
-            "PI": {
-                "name": "Jane Smith",
-                "institute": "UC Berkeley",
-                "orcid": "0000-0002-1825-0097",
-            },
-        },
-        {
-            "experiment_id": "1c2c8400-e29b-41d4-a716-446655440000",
-            "facility": "EMSL",
-            "facility_endpoint": facility_endpoint,
-            "is_public": False,
-            "protein_name": "apoferritin",
-            "technique": "cryo-EM",
-            "instrument": "Krios G4",
-            "creation_date": "2025-02-10T09:00:00Z",
-            "PI": {
-                "name": "Alex Doe",
-                "institute": "Stanford",
-                "orcid": "0000-0002-1825-0097",
-            },
-        },
-    ]
+    records_path = Path(__file__).with_name("in_memory_records.json")
+    with records_path.open("r", encoding="utf-8") as handle:
+        raw_records = json.load(handle)
 
     records: List[_Record] = []
     for record in raw_records:
+        record.setdefault("facility_endpoint", facility_endpoint)
         experiment = ExperimentResult(**record)
         records.append(_Record(experiment=experiment, creation_date=_parse_creation_date(experiment.creation_date)))
     return records
@@ -115,8 +86,25 @@ class InMemoryConnector(FacilityConnector):
             },
         )
 
+class APSConnector(InMemoryConnector):
+    
+    def health(self) -> HealthResponse:
+        return HealthResponse(
+            status="healthy",
+            facility=self._facility,
+            api_version=get_settings().api_version,
+            seguid_algorithm=self._seguid_algorithm,
+            details={
+                "data_source": {
+                    "status": "UP",
+                    "error": None,
+                }
+            },
+        )
+
 
 def create_in_memory_connector(
     facility: str, facility_endpoint: str, seguid_algorithm: Optional[str]
 ) -> InMemoryConnector:
-    return InMemoryConnector(facility, facility_endpoint, seguid_algorithm)
+    # return InMemoryConnector(facility, facility_endpoint, seguid_algorithm)
+    return APSConnector(facility="APS", facility_endpoint="https://lambda-api.aps.anl.gov/", seguid_algorithm=seguid_algorithm)

@@ -1,0 +1,323 @@
+[
+  {
+    "experiment_id": "550e8400-e29b-41d4-a716-446655440000",
+    "pid": "10.15151/LBNL-ALS-123456789",
+    "facility": "ALS",
+    "is_public": true,
+    "seguid": ["abc123def456", "789ghi012jkl"],
+    "protein_name": "lysozyme-nanobody complex",
+    "technique": "cryo-ET",
+    "instrument": "Titan Krios",
+    "creation_date": "2025-03-15T14:30:00Z",
+    "size": 12458496,
+    "PI": {
+      "name": "Jane Smith",
+      "institute": "UC Berkeley",
+      "orcid": "0000-0002-1825-0097"
+    }
+  },
+  {
+    "experiment_id": "1c2c8400-e29b-41d4-a716-446655440000",
+    "facility": "EMSL",
+    "is_public": false,
+    "protein_name": "apoferritin",
+    "technique": "cryo-EM",
+    "instrument": "Krios G4",
+    "creation_date": "2025-02-10T09:00:00Z",
+    "PI": {
+      "name": "Alex Doe",
+      "institute": "Stanford",
+      "orcid": "0000-0002-1825-0097"
+    }
+  },
+  {
+    "experiment_id": "2b0b8400-e29b-41d4-a716-446655440000",
+    "pid": "10.25585/NSLS2-2025-0001",
+    "facility": "NSLS-II",
+    "is_public": true,
+    "seguid": ["seg111", "seg112"],
+    "protein_name": "hemoglobin",
+    "technique": "X-ray crystallography",
+    "instrument": "AMX",
+    "creation_date": "2025-01-05T11:15:00Z",
+    "size": 8453120,
+    "PI": {
+      "name": "Priya Nair",
+      "institute": "Brookhaven",
+      "orcid": "0000-0003-1234-5678"
+    }
+  },
+  {
+    "experiment_id": "3c1c8400-e29b-41d4-a716-446655440000",
+    "facility": "ALS",
+    "is_public": true,
+    "seguid": ["seg121"],
+    "protein_name": "ribosome",
+    "technique": "cryo-EM",
+    "instrument": "Krios G4",
+    "creation_date": "2024-12-22T18:05:00Z",
+    "size": 19660800,
+    "PI": {
+      "name": "Luis Ortega",
+      "institute": "UCSF",
+      "orcid": "0000-0001-2345-6789"
+    }
+  },
+  {
+    "experiment_id": "4d2d8400-e29b-41d4-a716-446655440000",
+    "facility": "EMSL",
+    "is_public": false,
+    "protein_name": "groEL",
+    "technique": "cryo-ET",
+    "instrument": "Glacios",
+    "creation_date": "2025-04-01T07:45:00Z",
+    "PI": {
+      "name": "Mei Chen",
+      "institute": "PNNL",
+      "orcid": "0000-0002-3333-4444"
+    }
+  },
+  {
+    "experiment_id": "5e3e8400-e29b-41d4-a716-446655440000",
+    "pid": "10.5072/SLAC-2025-0002",
+    "facility": "SLAC",
+    "is_public": true,
+    "seguid": ["seg131", "seg132"],
+    "protein_name": "ferritin",
+    "technique": "SAXS",
+    "instrument": "SAXS21",
+    "creation_date": "2025-03-02T13:20:00Z",
+    "size": 5242880,
+    "PI": {
+      "name": "Ethan Brooks",
+      "institute": "SLAC",
+      "orcid": "0000-0002-5555-6666"
+    }
+  },
+  {
+    "experiment_id": "6f4f8400-e29b-41d4-a716-446655440000",
+    "facility": "ALS",
+    "is_public": true,
+    "seguid": ["seg141"],
+    "protein_name": "actin",
+    "technique": "cryo-EM",
+    "instrument": "Titan Krios",
+    "creation_date": "2025-05-18T21:10:00Z",
+    "size": 7340032,
+    "PI": {
+      "name": "Hanna Jorg",
+      "institute": "Berkeley Lab",
+      "orcid": "0000-0002-7777-8888"
+    }
+  },
+  {
+    "experiment_id": "7a5a8400-e29b-41d4-a716-446655440000",
+    "facility": "NSLS-II",
+    "is_public": false,
+    "protein_name": "myoglobin",
+    "technique": "X-ray crystallography",
+    "instrument": "FMX",
+    "creation_date": "2024-11-11T05:30:00Z",
+    "PI": {
+      "name": "Olivia Park",
+      "institute": "Stony Brook",
+      "orcid": "0000-0003-7890-1234"
+    }
+  },
+  {
+    "experiment_id": "8b6b8400-e29b-41d4-a716-446655440000",
+    "facility": "EMSL",
+    "is_public": true,
+    "seguid": ["seg151"],
+    "protein_name": "ATP synthase",
+    "technique": "cryo-ET",
+    "instrument": "Krios G4",
+    "creation_date": "2025-06-25T16:00:00Z",
+    "size": 16777216,
+    "PI": {
+      "name": "Ravi Kumar",
+      "institute": "PNNL",
+      "orcid": "0000-0001-1111-2222"
+    }
+  },
+  {
+    "experiment_id": "9c7c8400-e29b-41d4-a716-446655440000",
+    "facility": "ALS",
+    "is_public": false,
+    "protein_name": "proteasome",
+    "technique": "cryo-EM",
+    "instrument": "Arctica",
+    "creation_date": "2025-07-04T09:55:00Z",
+    "PI": {
+      "name": "Sara Lee",
+      "institute": "UCLA",
+      "orcid": "0000-0002-9999-0000"
+    }
+  },
+  {
+    "experiment_id": "aa8d8400-e29b-41d4-a716-446655440000",
+    "pid": "10.5072/ALS-2025-0003",
+    "facility": "ALS",
+    "is_public": true,
+    "seguid": ["seg161", "seg162"],
+    "protein_name": "tubulin",
+    "technique": "cryo-ET",
+    "instrument": "Krios G4",
+    "creation_date": "2025-08-12T12:40:00Z",
+    "size": 10485760,
+    "PI": {
+      "name": "Markus Klein",
+      "institute": "Berkeley Lab",
+      "orcid": "0000-0003-2468-1357"
+    }
+  },
+  {
+    "experiment_id": "bb9e8400-e29b-41d4-a716-446655440000",
+    "facility": "NSLS-II",
+    "is_public": true,
+    "protein_name": "DNA polymerase",
+    "technique": "X-ray crystallography",
+    "instrument": "AMX",
+    "creation_date": "2025-09-01T08:00:00Z",
+    "size": 9437184,
+    "PI": {
+      "name": "Amina Ali",
+      "institute": "Brookhaven",
+      "orcid": "0000-0001-1357-2468"
+    }
+  },
+  {
+    "experiment_id": "cca08400-e29b-41d4-a716-446655440000",
+    "facility": "SLAC",
+    "is_public": false,
+    "seguid": ["seg171"],
+    "protein_name": "hemagglutinin",
+    "technique": "SAXS",
+    "instrument": "SAXS21",
+    "creation_date": "2025-10-14T19:25:00Z",
+    "PI": {
+      "name": "George Miller",
+      "institute": "SLAC",
+      "orcid": "0000-0002-2468-1357"
+    }
+  },
+  {
+    "experiment_id": "ddb18400-e29b-41d4-a716-446655440000",
+    "facility": "EMSL",
+    "is_public": true,
+    "protein_name": "cytochrome c",
+    "technique": "cryo-EM",
+    "instrument": "Glacios",
+    "creation_date": "2024-10-30T03:10:00Z",
+    "size": 3145728,
+    "PI": {
+      "name": "Nora Svensson",
+      "institute": "PNNL",
+      "orcid": "0000-0002-3141-5926"
+    }
+  },
+  {
+    "experiment_id": "eec28400-e29b-41d4-a716-446655440000",
+    "facility": "ALS",
+    "is_public": true,
+    "seguid": ["seg181"],
+    "protein_name": "GFP",
+    "technique": "cryo-EM",
+    "instrument": "Titan Krios",
+    "creation_date": "2025-11-20T11:05:00Z",
+    "PI": {
+      "name": "Isabella Rossi",
+      "institute": "UC Davis",
+      "orcid": "0000-0001-7777-3333"
+    }
+  },
+  {
+    "experiment_id": "ffd38400-e29b-41d4-a716-446655440000",
+    "facility": "NSLS-II",
+    "is_public": true,
+    "protein_name": "collagen",
+    "technique": "SAXS",
+    "instrument": "LiX",
+    "creation_date": "2025-12-02T22:50:00Z",
+    "size": 2097152,
+    "PI": {
+      "name": "Yuki Tanaka",
+      "institute": "Brookhaven",
+      "orcid": "0000-0002-1212-3434"
+    }
+  },
+  {
+    "experiment_id": "11d48400-e29b-41d4-a716-446655440000",
+    "facility": "EMSL",
+    "is_public": false,
+    "protein_name": "catalase",
+    "technique": "cryo-ET",
+    "instrument": "Krios G4",
+    "creation_date": "2025-01-28T06:35:00Z",
+    "PI": {
+      "name": "Paul Nguyen",
+      "institute": "PNNL",
+      "orcid": "0000-0003-3333-1111"
+    }
+  },
+  {
+    "experiment_id": "22e58400-e29b-41d4-a716-446655440000",
+    "facility": "ALS",
+    "is_public": true,
+    "seguid": ["seg191"],
+    "protein_name": "RNA polymerase",
+    "technique": "cryo-EM",
+    "instrument": "Krios G4",
+    "creation_date": "2024-09-14T15:45:00Z",
+    "size": 14680064,
+    "PI": {
+      "name": "Elena Petrova",
+      "institute": "UC Irvine",
+      "orcid": "0000-0001-2222-3333"
+    }
+  },
+  {
+    "experiment_id": "33f68400-e29b-41d4-a716-446655440000",
+    "facility": "SLAC",
+    "is_public": true,
+    "protein_name": "insulin",
+    "technique": "SAXS",
+    "instrument": "SAXS21",
+    "creation_date": "2025-02-19T10:10:00Z",
+    "PI": {
+      "name": "Connor White",
+      "institute": "SLAC",
+      "orcid": "0000-0002-5555-1111"
+    }
+  },
+  {
+    "experiment_id": "44a78400-e29b-41d4-a716-446655440000",
+    "facility": "NSLS-II",
+    "is_public": false,
+    "protein_name": "aldolase",
+    "technique": "X-ray crystallography",
+    "instrument": "FMX",
+    "creation_date": "2024-08-03T02:20:00Z",
+    "PI": {
+      "name": "Samuel Green",
+      "institute": "Brookhaven",
+      "orcid": "0000-0003-4444-5555"
+    }
+  },
+  {
+    "experiment_id": "55b88400-e29b-41d4-a716-446655440000",
+    "facility": "EMSL",
+    "is_public": true,
+    "seguid": ["seg201"],
+    "protein_name": "peroxidase",
+    "technique": "cryo-ET",
+    "instrument": "Glacios",
+    "creation_date": "2025-03-27T20:05:00Z",
+    "size": 6291456,
+    "PI": {
+      "name": "Lina Gomez",
+      "institute": "PNNL",
+      "orcid": "0000-0002-9090-8080"
+    }
+  }
+]
