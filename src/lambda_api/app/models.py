@@ -24,7 +24,7 @@ class ExperimentResult(BaseModel):
     pid: Optional[str] = None
     facility: str
     facility_endpoint: str
-    is_public: bool
+    is_public: Optional[bool]
     seguid: Optional[List[str]] = None
     protein_name: str
     technique: str
@@ -64,6 +64,6 @@ class SearchFilters:
     technique: Optional[List[str]]
     facility: Optional[List[str]]
     instrument: Optional[str]
-    is_public: Optional[bool]
+    is_public: bool
     creation_date_start: Optional[datetime]
     creation_date_end: Optional[datetime]

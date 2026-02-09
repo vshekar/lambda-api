@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, List
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
 from starlette.responses import Response
 
 from lambda_api.app.config import get_settings
@@ -16,7 +17,11 @@ from lambda_api.app.models import ApiHealthResponse, ErrorResponse, ExperimentRe
 DATETIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
 settings = get_settings()
-app = FastAPI(title="LAMBDA Search API", version=settings.api_version)
+app = FastAPI(
+    title="LAMBDA API",
+    description="Provides experimental data from different light sources",
+    version="0.0.1",
+)
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent / "templates")
 
 if "in_memory" in settings.connectors:
@@ -85,7 +90,69 @@ def _validate_controlled_list(values: List[str], allowed: List[str], field_name:
         raise ValueError(f"Invalid {field_name} values: {', '.join(invalid)}")
 
 
-@app.get("/")
+class SearchFormModel(BaseModel):
+    """Request body for the search tool endpoint."""
+
+    seguid: str | list[str] | None = Field(
+        default=None,
+        description=(
+            "One SEGUID value or multiple values. A string may be comma-separated "
+            "(e.g. 'abc123,def456')."
+        ),
+    )
+    protein_name: str | None = Field(
+        default=None,
+        description="Full-text style filter for protein name.",
+    )
+    technique: list[str] | None = Field(
+        default=None,
+        description=(
+            "Controlled-vocabulary technique values. "
+            "Use `GET /techniques` to discover allowed values."
+        ),
+    )
+    facility: list[str] | None = Field(
+        default=None,
+        description=(
+            "Controlled-vocabulary facility values. "
+            "Use `GET /facilities` to discover allowed values."
+        ),
+    )
+    instrument: str | None = Field(
+        default=None,
+        description="Full-text style filter for instrument name.",
+    )
+    is_public: bool | None = Field(
+        default=None,
+        description="Filter by public visibility. Omit to include both public and non-public records.",
+    )
+    creation_date_start: str | None = Field(
+        default=None,
+        description="Inclusive UTC start datetime in `YYYY-MM-DDTHH:MM:SSZ` format.",
+    )
+    creation_date_end: str | None = Field(
+        default=None,
+        description="Inclusive UTC end datetime in `YYYY-MM-DDTHH:MM:SSZ` format.",
+    )
+
+
+class SearchResponseModel(BaseModel):
+    """Response envelope returned by the search tool endpoint."""
+
+    result: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Search payload containing `results` and `count` from the API backend.",
+    )
+
+
+@app.get(
+    "/",
+    summary="Search form UI",
+    description=(
+        "Human-friendly HTML form for testing the API. "
+        "The form submits JSON to `POST /search` and renders the JSON response."
+    ),
+)
 async def search_form(request: Request) -> Response:
     return templates.TemplateResponse(
         "search_form.html",
@@ -97,43 +164,101 @@ async def search_form(request: Request) -> Response:
     )
 
 
-@app.get("/search", response_model=SearchResponse)
+@app.get(
+    "/facilities",
+    response_model=list[str],
+    summary="Facilities",
+    description=(
+        "Return the controlled-vocabulary facility values from `config.yaml` "
+        "(`controlled_vocabularies.facilities`). LLM clients should call this endpoint "
+        "before `/search` to construct valid `facility` filters."
+    ),
+)
+async def facilities() -> JSONResponse:
+    return JSONResponse(status_code=200, content=settings.controlled_vocabularies.facilities)
+
+
+@app.get(
+    "/techniques",
+    response_model=list[str],
+    summary="Techniques",
+    description=(
+        "Return the controlled-vocabulary technique values from `config.yaml` "
+        "(`controlled_vocabularies.techniques`). LLM clients should call this endpoint "
+        "before `/search` to construct valid `technique` filters."
+    ),
+)
+async def techniques() -> JSONResponse:
+    return JSONResponse(status_code=200, content=settings.controlled_vocabularies.techniques)
+
+
+@app.post(
+    "/search",
+    response_model=SearchResponseModel | Any,
+    summary="Search",
+    description=(
+        "Search facility experiments (`GET /search`).\n\n"
+        "    Parameters:\n"
+        "    - `seguid`: string or list; sent to REST as comma-separated string.\n"
+        "      Example: `seguid=[\"abc123\", \"def456\"]`\n"
+        "    - `protein_name`: full-text style name filter.\n"
+        "      Example: `protein_name=\"hemoglobin\"`\n"
+        "    - `technique`: list of techniques.\n"
+        "      Example: `technique=[\"cryo-EM\", \"SAXS\"]`\n"
+        "    - `facility`: list of facilities.\n"
+        "      Example: `facility=[\"ALS\", \"NSLSII\"]`\n"
+        "    - `instrument`: full-text style instrument filter.\n"
+        "      Example: `instrument=\"Titan Krios\"`\n"
+        "    - `is_public`: boolean.\n"
+        "      Example: `is_public=True`\n"
+        "    - `creation_date_start`, `creation_date_end`: UTC datetime strings.\n"
+        "      Example: `creation_date_start=\"2025-01-01T00:00:00Z\"`\n\n"
+        "    Usage examples:\n"
+        "    - Public cryo-EM at ALS:\n"
+        "      `search(facility=[\"ALS\"], technique=[\"cryo-EM\"], is_public=True)`\n"
+        "    - Date-bounded query:\n"
+        "      `search(creation_date_start=\"2025-01-01T00:00:00Z\", creation_date_end=\"2025-12-31T23:59:59Z\")`\n"
+        "    - Multiple seguid values:\n"
+        "      `search(seguid=[\"abc123\", \"def456\"])`\n\n"
+        "    Notes:\n"
+        "    - Datetimes must be `YYYY-MM-DDTHH:MM:SSZ` (UTC, trailing `Z`).\n"
+        "    - Invalid controlled-vocabulary values or invalid datetime formats return 400."
+    ),
+    operation_id="tool_search_post",
+)
 async def search_experiments(
-    seguid: Optional[str] = Query(None),
-    protein_name: Optional[str] = Query(None),
-    technique: Optional[List[str]] = Query(None),
-    facility: Optional[List[str]] = Query(None),
-    instrument: Optional[str] = Query(None),
-    is_public: Optional[bool] = Query(None),
-    creation_date_start: Optional[str] = Query(None),
-    creation_date_end: Optional[str] = Query(None),
+    form: SearchFormModel,
 ) -> JSONResponse:
     try:
-        seguid_list = _parse_seguid(seguid) if seguid else None
-        if technique:
+        if isinstance(form.seguid, str):
+            seguid_list = _parse_seguid(form.seguid)
+        else:
+            seguid_list = form.seguid
+
+        if form.technique:
             _validate_controlled_list(
-                technique,
+                form.technique,
                 settings.controlled_vocabularies.techniques,
                 "technique",
             )
-        if facility:
+        if form.facility:
             _validate_controlled_list(
-                facility,
+                form.facility,
                 settings.controlled_vocabularies.facilities,
                 "facility",
             )
-        start_dt = _parse_datetime(creation_date_start, "creation_date_start") if creation_date_start else None
-        end_dt = _parse_datetime(creation_date_end, "creation_date_end") if creation_date_end else None
+        start_dt = _parse_datetime(form.creation_date_start, "creation_date_start") if form.creation_date_start else None
+        end_dt = _parse_datetime(form.creation_date_end, "creation_date_end") if form.creation_date_end else None
     except ValueError as exc:
         return _bad_request(str(exc))
 
     filters = SearchFilters(
         seguid=seguid_list,
-        protein_name=protein_name,
-        technique=technique,
-        facility=facility,
-        instrument=instrument,
-        is_public=is_public,
+        protein_name=form.protein_name,
+        technique=form.technique,
+        facility=form.facility,
+        instrument=form.instrument,
+        is_public=form.is_public,
         creation_date_start=start_dt,
         creation_date_end=end_dt,
     )
@@ -153,11 +278,18 @@ async def search_experiments(
             ).model_dump(),
         )
 
-    response = SearchResponse(results=results, count=len(results))
+    payload = SearchResponse(results=results, count=len(results)).model_dump(exclude_none=True)
+    response = SearchResponseModel(result=payload)
     return JSONResponse(status_code=200, content=response.model_dump(exclude_none=True))
 
 
-@app.get("/health")
+@app.post(
+    "/health",
+    summary="Health",
+    description="Fetch API and connector health (`GET /health`).\n\n    Use this before search calls to verify service readiness.\n\n    Example:\n    - `health()`",
+    operation_id="tool_health_post",
+    responses={200: {"description": "Successful Response", "content": {"application/json": {"schema": {}}}}},
+)
 async def health() -> JSONResponse:
     connectors = {}
     overall_status = "healthy"

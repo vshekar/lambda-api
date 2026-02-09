@@ -160,24 +160,51 @@
       const submitBtn = document.getElementById("submit-btn");
       const clearBtn = document.getElementById("clear-btn");
 
-      function buildQuery() {
-        const params = new URLSearchParams();
-        Array.from(new FormData(form).entries()).forEach(([key, value]) => {
-          if (value !== "") {
-            params.append(key, value);
-          }
-        });
-        return params.toString();
+      function buildPayload() {
+        const payload = {};
+        const seguid = document.getElementById("seguid").value.trim();
+        if (seguid) payload.seguid = seguid;
+
+        const proteinName = document.getElementById("protein_name").value.trim();
+        if (proteinName) payload.protein_name = proteinName;
+
+        const techniqueValues = Array.from(document.getElementById("technique").selectedOptions)
+          .map((option) => option.value)
+          .filter(Boolean);
+        if (techniqueValues.length > 0) payload.technique = techniqueValues;
+
+        const facilityValues = Array.from(document.getElementById("facility").selectedOptions)
+          .map((option) => option.value)
+          .filter(Boolean);
+        if (facilityValues.length > 0) payload.facility = facilityValues;
+
+        const instrument = document.getElementById("instrument").value.trim();
+        if (instrument) payload.instrument = instrument;
+
+        const isPublicRaw = document.getElementById("is_public").value;
+        if (isPublicRaw === "true") payload.is_public = true;
+        if (isPublicRaw === "false") payload.is_public = false;
+
+        const dateStart = document.getElementById("creation_date_start").value.trim();
+        if (dateStart) payload.creation_date_start = dateStart;
+
+        const dateEnd = document.getElementById("creation_date_end").value.trim();
+        if (dateEnd) payload.creation_date_end = dateEnd;
+
+        return payload;
       }
 
       async function runSearch() {
         results.textContent = "Loading...";
-        const query = buildQuery();
-        const url = query ? `/search?${query}` : "/search";
+        const payload = buildPayload();
         try {
-          const response = await fetch(url);
-          const payload = await response.json();
-          results.textContent = JSON.stringify(payload, null, 2);
+          const response = await fetch("/search", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const responsePayload = await response.json();
+          results.textContent = JSON.stringify(responsePayload, null, 2);
         } catch (error) {
           results.textContent = JSON.stringify({ error: "Failed to fetch results." }, null, 2);
         }
