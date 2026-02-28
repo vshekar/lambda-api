@@ -4,27 +4,27 @@ facility_endpoint: "http://localhost:8000"
 seguid_algorithm: "SEGUID_v1"
 connectors:
   - "in_memory"
-  # - "nsls2_tiled"
+  - "nsls2_tiled"
 controlled_vocabularies:
   facilities: ["ALS", "NSLSII", "APS", "SNS", "EMSL", "SLAC", "LCLS", "other"]
   techniques: ["cryo-ET", "cryo-EM", "RX", "SX", "SFX", "SAXS", "WAXS", "SANS", "WANS", "XRD", "EMD", "SEDX", "other"]
 # Enable and configure when "nsls2_tiled" is listed in connectors.
 nsls2_tiled:
-  uri: "https://tiled-demo.nsls2.bnl.gov"
+  uri: "https://tiled-staging.nsls2.bnl.gov"
   api_key: ""
   subtrees:
-    - "amx"
+    - "amx/migration"
   metadata_key_map:
-    experiment_id: "experiment_id"
-    pid: "pid"
-    facility: "facility"
-    facility_endpoint: "facility_endpoint"
-    is_public: "is_public"
+    experiment_id: "start.uid"
+    pid: "start.scan_id"
+    facility: "start.lambda.facility"
+    # facility_endpoint: "facility_endpoint"
+    is_public: "start.lambda.is_public"
     seguid: "seguid"
-    protein_name: "protein_name"
-    technique: "technique"
-    instrument: "instrument"
-    creation_date: "creation_date"
+    protein_name: "start.lambda.protein_name"
+    technique: "start.lambda.technique"
+    instrument: "start.lambda.instrument"
+    creation_date: "start.time"
     size: "size"
-    PI: "PI"
+    PI: "start.lambda.pi"
     creation_date_query: "start.time"
