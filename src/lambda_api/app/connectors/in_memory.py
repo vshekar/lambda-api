@@ -86,6 +86,12 @@ class InMemoryConnector(FacilityConnector):
             },
         )
 
+    def get_image(self, experiment_id: str, image_number: int) -> Optional[dict[str, object]]:
+        return None
+
+    def get_image_shape(self, experiment_id: str) -> Optional[tuple[int, int, int]]:
+        return None
+
 class APSConnector(InMemoryConnector):
     
     def health(self) -> HealthResponse:

@@ -22,6 +22,6 @@ def get_connector(name: str) -> FacilityConnector:
     if not isinstance(connector, FacilityConnectorProtocol):
         raise TypeError(
             f"Connector '{name}' does not satisfy FacilityConnectorProtocol. "
-            "Implement search() and health()."
+            "Implement search(), health(), get_image(), and get_image_shape()."
         )
     return connector

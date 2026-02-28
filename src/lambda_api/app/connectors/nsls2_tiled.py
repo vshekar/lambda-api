@@ -1,14 +1,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
+from io import BytesIO
 from typing import List, Optional
 from urllib.error import URLError
 from urllib.parse import urljoin
 from urllib.request import urlopen
 
+import matplotlib
+import matplotlib.colors as mcolors
+import numpy as np
+
 from lambda_api.app.config import get_settings
 from lambda_api.app.connectors.base import FacilityConnector
 from lambda_api.app.models import ExperimentResult, HealthResponse, PIInfo, SearchFilters
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 
 @dataclass(frozen=True)
@@ -43,8 +52,10 @@ class NSLS2TiledConnector(FacilityConnector):
             raise RuntimeError(
                 "tiled is not installed. Install with `pip install tiled` to use the NSLS-II connector."
             ) from exc
-
-        return from_uri(self._config.uri, api_key=self._config.api_key)
+        if self._config.api_key:
+            return from_uri(self._config.uri, api_key=self._config.api_key)
+        else:
+            return from_uri(self._config.uri)
 
     def _root_nodes(self):
         client = self._client()
@@ -64,10 +75,10 @@ class NSLS2TiledConnector(FacilityConnector):
     def _build_queries(self, filters: SearchFilters):
         try:
             from tiled.queries import (
-                FullText,
                 Key,
                 In,
                 Eq,
+                FullText,
             )
         except ImportError as exc:
             raise RuntimeError(
@@ -99,22 +110,42 @@ class NSLS2TiledConnector(FacilityConnector):
 
         return queries
 
-    def _record_to_result(self, record_metadata: dict) -> ExperimentResult:
+    def _record_to_result(self, node) -> ExperimentResult:
+        try:
+            from bluesky_tiled_plugins.clients.bluesky_run import BlueskyRun
+        except ImportError as exc:
+            raise RuntimeError(
+                "bluesky_tiled_plugins is not installed. Install with `pip install bluesky-tiled-plugin` to use the NSLS-II connector."
+            ) from exc
+        node: BlueskyRun
+        record_metadata = node.metadata
         keys = self._config.metadata_key_map
-        pi_value = record_metadata.get(keys["PI"], {})
-        pi_info = PIInfo(**pi_value) if isinstance(pi_value, dict) else pi_value
+
+        def _get_value(metadata: dict, key_path: str, default: object = None) -> object:
+            current: object = metadata
+            for part in key_path.split("."):
+                if part not in current:
+                    return default
+                current = current[part]
+            return current
+
+        pi_value = _get_value(record_metadata, keys["PI"], {})
+        pi_info = PIInfo(**pi_value) if isinstance(pi_value, dict) and pi_value else pi_value
+        creation_date = datetime.fromtimestamp(_get_value(record_metadata, keys["creation_date"]))
+
         return ExperimentResult(
-            experiment_id=record_metadata[keys["experiment_id"]],
-            pid=record_metadata.get(keys["pid"]),
-            facility=record_metadata[keys["facility"]],
-            facility_endpoint=self._facility_endpoint,
-            is_public=record_metadata[keys["is_public"]],
-            seguid=record_metadata.get(keys["seguid"]),
-            protein_name=record_metadata[keys["protein_name"]],
-            technique=record_metadata[keys["technique"]],
-            instrument=record_metadata[keys["instrument"]],
-            creation_date=record_metadata[keys["creation_date"]],
-            size=record_metadata.get(keys["size"]),
+            experiment_id=_get_value(record_metadata, keys["experiment_id"]),
+            pid=str(_get_value(record_metadata, keys["pid"])),
+            # facility=_get_value(record_metadata, keys["facility"]),
+            facility="nsls2",
+            facility_endpoint=node.uri,
+            is_public=_get_value(record_metadata, keys["is_public"]),
+            seguid=_get_value(record_metadata, keys["seguid"]),
+            protein_name=_get_value(record_metadata, keys["protein_name"]),
+            technique=_get_value(record_metadata, keys["technique"]),
+            instrument=_get_value(record_metadata, keys["instrument"]),
+            creation_date=creation_date.isoformat(),
+            size=_get_value(record_metadata, keys["size"]),
             PI=pi_info,
         )
 
@@ -123,18 +154,94 @@ class NSLS2TiledConnector(FacilityConnector):
 
         experiments: List[ExperimentResult] = []
         for root in self._root_nodes():
-            # The search API expects `client.search(*queries)` to return a client tree.
-            if queries:
-                results = root.search(*queries)
-            else:
-                results = root
+            # Apply each query as a chained search call on the returned client tree.
+            results = root
+            for query in queries:
+                results = results.search(query)
 
+            print(root)
             for _, node in results.items():
-                metadata = getattr(node, "metadata", None) or {}
+                # metadata = getattr(node, "metadata", None) or {}
                 # TODO: Adjust for nested metadata structure if needed.
-                experiments.append(self._record_to_result(metadata))
+                result = self._record_to_result(node)
+                # result.facility = "NSLS2"
+                experiments.append(result)
 
         return experiments
+
+    def get_image(self, experiment_id: str, image_number: int) -> Optional[dict[str, object]]:
+        c = self._client()
+        subtrees = self._config.subtrees or [""]
+
+        for subtree in subtrees:
+            subtree_prefix = subtree.strip("/")
+            image_path = (
+                f"{subtree_prefix}/{experiment_id}/primary/eiger_image"
+                if subtree_prefix
+                else f"{experiment_id}/primary/eiger_image"
+            )
+            try:
+                array_like = c[image_path][image_number]
+            except Exception:
+                continue
+
+            if hasattr(array_like, "read"):
+                array_like = array_like.read()
+            array = np.asarray(array_like)
+            if array.size == 0 or array.ndim < 2:
+                return None
+            image_bytes = self._array_to_png_bytes(array)
+            if image_bytes is None:
+                return None
+            height = int(array.shape[-2])
+            width = int(array.shape[-1])
+            return {
+                "image_bytes": image_bytes,
+                "mime": "image/png",
+                "width": width,
+                "height": height,
+            }
+
+        return None
+
+    def get_image_shape(self, experiment_id: str) -> Optional[tuple[int, int, int]]:
+        c = self._client()
+        subtrees = self._config.subtrees or [""]
+
+        for subtree in subtrees:
+            subtree_prefix = subtree.strip("/")
+            image_path = (
+                f"{subtree_prefix}/{experiment_id}/primary/eiger_image"
+                if subtree_prefix
+                else f"{experiment_id}/primary/eiger_image"
+            )
+            try:
+                shape = c[image_path].shape
+            except Exception:
+                continue
+
+            if not shape or len(shape) != 3:
+                return None
+            return int(shape[0]), int(shape[1]), int(shape[2])
+
+        return None
+
+    def _array_to_png_bytes(self, array: np.ndarray) -> Optional[bytes]:
+        array = np.asarray(array, dtype=float)
+        positive = array[array > 0]
+        if positive.size == 0:
+            return None
+
+        figure, axis = plt.subplots(figsize=(6, 6), dpi=120)
+        try:
+            axis.imshow(array, norm=mcolors.LogNorm())
+            axis.axis("off")
+            buffer = BytesIO()
+            figure.savefig(buffer, format="png", bbox_inches="tight", pad_inches=0)
+        finally:
+            plt.close(figure)
+
+        return buffer.getvalue()
 
     def health(self) -> HealthResponse:
         healthz_url = urljoin(self._config.uri.rstrip("/") + "/", "healthz")
@@ -180,4 +287,4 @@ def create_nsls2_tiled_connector(
         subtrees=subtrees,
         metadata_key_map=metadata_key_map or _default_key_map(),
     )
-    return NSLS2TiledConnector(config, facility, facility_endpoint, seguid_algorithm)
+    return NSLS2TiledConnector(config, "NSLS2", facility_endpoint, seguid_algorithm)

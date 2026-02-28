@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import List, Protocol, runtime_checkable
+from typing import Any, Dict, List, Optional, Protocol, Tuple, runtime_checkable
 
 from lambda_api.app.models import ExperimentResult, HealthResponse, SearchFilters
 
@@ -14,6 +14,12 @@ class FacilityConnectorProtocol(Protocol):
     def health(self) -> HealthResponse:
         ...
 
+    def get_image(self, experiment_id: str, image_number: int) -> Optional[Dict[str, Any]]:
+        ...
+
+    def get_image_shape(self, experiment_id: str) -> Optional[Tuple[int, int, int]]:
+        ...
+
 
 class FacilityConnector(ABC):
     @abstractmethod
@@ -22,4 +28,12 @@ class FacilityConnector(ABC):
 
     @abstractmethod
     def health(self) -> HealthResponse:
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_image(self, experiment_id: str, image_number: int) -> Optional[Dict[str, Any]]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def get_image_shape(self, experiment_id: str) -> Optional[Tuple[int, int, int]]:
         raise NotImplementedError
